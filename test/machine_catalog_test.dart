@@ -20,12 +20,9 @@ void main() {
     });
 
     test('rehber GIF dosyaları mevcut', () {
-      // chest-press için GIF henüz yok; ekranda yer tutucu gösterilir.
-      const gifsPending = {'chest-press'};
       final missing = [
         for (final m in machineCatalog)
-          if (!gifsPending.contains(m.id) && !File(m.gifAsset).existsSync())
-            m.gifAsset,
+          if (!File(m.gifAsset).existsSync()) m.gifAsset,
       ];
       expect(missing, isEmpty);
     });
