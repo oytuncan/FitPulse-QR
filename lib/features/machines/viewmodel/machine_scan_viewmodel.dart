@@ -17,6 +17,11 @@ class GateScan extends ScanResult {
   final GateQr gate;
 }
 
+/// QR formatı doğru ama makine katalogda tanımlı değil.
+class UnknownMachineScan extends ScanResult {
+  const UnknownMachineScan();
+}
+
 class InvalidScan extends ScanResult {
   const InvalidScan();
 }
@@ -30,10 +35,10 @@ class IgnoredScan extends ScanResult {
 /// ChangeNotifier değil; ekranın State'i sahiplenir.
 class MachineScanViewModel {
   bool _isBusy = false;
-  String? _lastInvalid;
-  DateTime _lastInvalidAt = DateTime(0);
+  String? _lastRejected;
+  DateTime _lastRejectedAt = DateTime(0);
 
-  static const _invalidCooldown = Duration(seconds: 2);
+  static const _rejectCooldown = Duration(seconds: 2);
 
   ScanResult handleScan(String? raw) {
     // Kamera aynı kodu saniyede birçok kez algılar; meşgulken hepsini yok say.
@@ -41,6 +46,10 @@ class MachineScanViewModel {
 
     final machine = Machine.fromQr(raw);
     if (machine != null) {
+      // Katalogda olmayan makine için detay açılmaz, sadece mesaj gösterilir.
+      if (!machine.isCataloged) {
+        return _reject(raw, const UnknownMachineScan());
+      }
       _isBusy = true;
       return ValidScan(machine);
     }
@@ -51,15 +60,19 @@ class MachineScanViewModel {
       return GateScan(gate);
     }
 
-    // Aynı geçersiz kod kısa süre içinde tekrar gelirse mesajı tekrarlama.
+    return _reject(raw, const InvalidScan());
+  }
+
+  /// Reddedilen kod kısa süre içinde tekrar gelirse mesajı tekrarlama.
+  ScanResult _reject(String raw, ScanResult result) {
     final now = DateTime.now();
-    if (raw == _lastInvalid &&
-        now.difference(_lastInvalidAt) < _invalidCooldown) {
+    if (raw == _lastRejected &&
+        now.difference(_lastRejectedAt) < _rejectCooldown) {
       return const IgnoredScan();
     }
-    _lastInvalid = raw;
-    _lastInvalidAt = now;
-    return const InvalidScan();
+    _lastRejected = raw;
+    _lastRejectedAt = now;
+    return result;
   }
 
   /// Detay ekranından dönünce ya da turnike işlemi bitince yeni okumalara

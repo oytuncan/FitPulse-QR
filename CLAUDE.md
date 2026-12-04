@@ -15,12 +15,14 @@ flutter pub get                          # install dependencies
 flutter run                              # run on a connected Android device/emulator
 flutter analyze                          # lint (flutter_lints; build/ and android/ excluded)
 flutter test                             # run all tests
-flutter test test/widget_test.dart       # run a single test file
+flutter test test/machine_catalog_test.dart  # run a single test file
 flutter test --plain-name "<name>"       # run a single test by name
 flutter build apk                        # Android release build
 ```
 
-Note: `test/widget_test.dart` is the leftover counter template. It references `MyApp`, which doesn't exist (the root widget is `FitPulseApp`), so `flutter test` currently fails to compile until that test is rewritten. A real widget test also needs Firebase mocked, because `FitPulseApp` and `AuthRepository` reach `FirebaseAuth.instance` directly.
+Tests in `test/` are pure Dart (models, rules, scan logic) and need no Firebase. A widget test would need Firebase mocked, because `FitPulseApp` and the repositories reach `FirebaseAuth.instance` / `FirebaseFirestore.instance` directly.
+
+Firestore security rules live in `firestore.rules` (wired in `firebase.json`). Deploy with `firebase deploy --only firestore:rules --project fitpulse-qr-16976`. Points are computed client-side, so the rules only bound what a client can write.
 
 ## Architecture
 

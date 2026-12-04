@@ -8,6 +8,7 @@ import '../../auth/viewmodel/auth_viewmodel.dart';
 import '../model/machine.dart';
 import '../repository/pr_repository.dart';
 import '../viewmodel/machine_detail_viewmodel.dart';
+import 'machine_guide_section.dart';
 
 class MachineDetailScreen extends StatelessWidget {
   const MachineDetailScreen({super.key, required this.machine});
@@ -71,7 +72,13 @@ class _MachineDetailViewState extends State<_MachineDetailView> {
             style: theme.textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: AppSpacing.md),
+          // Doğru kullanım rehberi (katalogdaki makineler için)
+          if (vm.machine.isCataloged) ...[
+            const SizedBox(height: AppSpacing.md),
+            MachineGuideSection(machine: vm.machine),
+            const SizedBox(height: AppSpacing.lg),
+          ] else
+            const SizedBox(height: AppSpacing.md),
           StatCard(
             icon: Icons.emoji_events,
             title: 'Kişisel Rekorum',
