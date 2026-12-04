@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// FitPulse QR Firestore kuralları.
+// Puan hesabı şimdilik istemcide yapıldığı için kurallar, yazılan değerlerin
+// uygulamanın yapabileceği değişikliklerle sınırlı kalmasını sağlar.
+// Kalıcı çözüm: puan verme işini bir Cloud Function'a taşımak.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Yalnızca verilen alanlar değişiyor mu?
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---- Salon doluluğu: gyms/{gymId} ----
+    // Belgeler konsoldan oluşturulur; uygulama sadece activeCount'u ±1 değiştirir.
+    match /gyms/{gymId} {
+      allow read: if signedIn();
+      allow update: if signedIn()
+        && onlyChanges(['activeCount'])
+        && request.resource.data.activeCount is int
+        && request.resource.data.activeCount >= 0
+        && request.resource.data.activeCount <= resource.data.capacity
+        && (request.resource.data.activeCount == resource.data.activeCount + 1
+            || request.resource.data.activeCount == resource.data.activeCount - 1);
+    }
+
+    // ---- Turnike girişleri: entries/{id} ----
+    match /entries/{entryId} {
+      // Sorgu da userId filtresi içerdiği için bu kurala uyar.
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'gymId', 'enteredAt', 'exitedAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.gymId is string
+        && request.resource.data.enteredAt == request.time
+        && request.resource.data.exitedAt == null;
+
+      // Çıkış: sadece exitedAt bir kez doldurulur.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.exitedAt == null
+        && onlyChanges(['exitedAt'])
+        && request.resource.data.exitedAt == request.time;
+    }
+
+    // ---- Kullanıcı puanı ve haftalık hedef: users/{uid} ----
+    match /users/{uid} {
+      function oldPoints() {
+        return resource == null ? 0 : resource.data.get('points', 0);
+      }
+
+      function oldLastVisit() {
+        return resource == null ? null : resource.data.get('lastVisitDate', null);
+      }
+
+      function newData() {
+        return request.resource.data;
+      }
+
+      function validFields() {
+        return newData().keys().hasOnly(['points', 'weeklyGoalDays', 'weekKey',
+            'weekDays', 'lastVisitDate', 'updatedAt'])
+          && newData().get('points', 0) is int
+          && newData().get('points', 0) >= 0
+          && newData().get('weeklyGoalDays', 3) is int
+          && newData().get('weeklyGoalDays', 3) >= 1
+          && newData().get('weeklyGoalDays', 3) <= 7
+          && newData().get('weekDays', 0) is int
+          && newData().get('weekDays', 0) >= 0
+          && newData().get('weekDays', 0) <= 7
+          && newData().updatedAt == request.time;
+      }
+
+      // Giriş puanı: aynı transaction'da salon sayacı da 1 artmış olmalı
+      // (gerçek bir turnike girişinin parçası) ve son giriş günü değişmeli.
+      function isVisitReward(delta) {
+        return newData().get('lastVisitDate', null) != oldLastVisit()
+          && getAfter(/databases/$(database)/documents/gyms/main).data.activeCount
+               == get(/databases/$(database)/documents/gyms/main).data.activeCount + 1
+          && (delta == 10
+              || (delta == 60
+                  && newData().get('weekDays', 0) == newData().get('weeklyGoalDays', 3)));
+      }
+
+      // Puan değişimi: aynı kalır, düşer (ödül talebi) ya da giriş ödülü kadar artar.
+      function validPointsChange() {
+        let delta = newData().get('points', 0) - oldPoints();
+        return delta <= 0 || isVisitReward(delta);
+      }
+
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid) && validFields() && validPointsChange();
+    }
+
+    // ---- Ödüller: rewards/{id} (konsoldan eklenir) ----
+    match /rewards/{rewardId} {
+      allow read: if signedIn();
+    }
+
+    // ---- Ödül talepleri: redemptions/{id} ----
+    match /redemptions/{redemptionId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+
+      // Bedel ve ad ödül belgesiyle aynı olmalı; aynı transaction'da
+      // kullanıcının puanı tam bedel kadar düşmüş olmalı.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'rewardId', 'rewardName',
+            'costPoints', 'createdAt', 'status'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'beklemede'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.costPoints
+             == get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.costPoints
+        && request.resource.data.rewardName
+             == get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.name
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.points
+             == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.points
+                - request.resource.data.costPoints;
+    }
+  }
+}

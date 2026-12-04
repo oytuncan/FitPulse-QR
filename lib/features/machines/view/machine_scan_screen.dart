@@ -51,13 +51,19 @@ class _MachineScanScreenState extends State<MachineScanScreen> {
         _openMachine(machine);
       case GateScan(:final gate):
         _handleGate(gate.gymId);
+      case UnknownMachineScan():
+        _showMessage('Bu makine henüz tanımlı değil');
       case InvalidScan():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Geçersiz QR kodu')));
+        _showMessage('Geçersiz QR kodu');
       case IgnoredScan():
         break;
     }
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   /// Kamerayı durdur, detaya git; geri dönünce kamerayı yeniden başlat.
