@@ -7,6 +7,11 @@ class AppColors {
   static const Color primary = Colors.deepOrange;
   static const Color background = Color(0xFF121212);
   static const Color surface = Color(0xFF1E1E1E);
+
+  /// Salon doluluğu seviye renkleri.
+  static const Color occupancyQuiet = Color(0xFF34D399);
+  static const Color occupancyModerate = Color(0xFFFACC15);
+  static const Color occupancyBusy = Color(0xFFF87171);
 }
 
 /// Boşluk ve köşe yuvarlaklığı ölçüleri (px).

@@ -2,7 +2,7 @@
     <!-- Makine QR kodlarını okumak için kamera izni -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <application
-        android:label="fitpulse_qr"
+        android:label="FitPulse QR"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
