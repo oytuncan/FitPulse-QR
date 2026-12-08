@@ -44,6 +44,9 @@ class NutritionProfiles extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  /// Testler için: dosya yerine verilen bağlantıyı (örn. bellek içi) kullanır.
+  AppDatabase.forTesting(super.executor);
+
   // 1: PrRecords
   // 2: NutritionProfiles eklendi
   @override

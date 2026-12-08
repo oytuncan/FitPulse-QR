@@ -20,7 +20,9 @@ flutter test --plain-name "<name>"       # run a single test by name
 flutter build apk                        # Android release build
 ```
 
-Note: `test/widget_test.dart` is the leftover counter template. It references `MyApp`, which doesn't exist (the root widget is `FitPulseApp`), so `flutter test` currently fails to compile until that test is rewritten. A real widget test also needs Firebase mocked, because `FitPulseApp` and `AuthRepository` reach `FirebaseAuth.instance` directly.
+Tests live under `test/<feature>/` and cover models, ViewModels and repositories. They don't need Firebase. Repository tests use an in-memory database: `AppDatabase.forTesting(NativeDatabase.memory())`. There are no widget tests yet. A widget test would need Firebase mocked, because `FitPulseApp` and `AuthRepository` reach `FirebaseAuth.instance` directly.
+
+Machine QR codes contain `fitpulse:machine:<id>`. Known machines, with their display names and form guides (`ExerciseGuide`), are listed in `lib/features/machines/model/machine_catalog.dart`. `Machine.fromId` reads from this catalog. An unknown id still works: its name is generated from the id and `guide` is null.
 
 ## Architecture
 
