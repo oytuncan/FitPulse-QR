@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-FitPulse QR is a Flutter app (Dart SDK ^3.13.7) backed by Firebase. Right now it has email/password auth (login + register) and a placeholder home screen. The only platform folder in the repo is **Android**. `lib/firebase_options.dart` throws `UnsupportedError` on other platforms, including web.
+FitPulse QR is a Flutter app (Dart SDK ^3.13.7) backed by Firebase. Right now it has email/password auth (login + register) and a placeholder home screen. The platform folders are **Android** (the main target) and **Windows**. `lib/firebase_options.dart` has config for both and throws `UnsupportedError` on every other platform, including web. Building for Windows needs Visual Studio 2022 or later, because the Firebase C++ SDK requires CMake 3.22+ and VS 2019 bundles 3.20. `mobile_scanner` has no Windows implementation, so QR scanning only works on Android.
+
+The local checkout path contains non-ASCII characters (`Masaüstü`). AGP refuses such paths by default, so `android/gradle.properties` sets `android.overridePathCheck=true`. Don't map the project to a `subst` drive to work around this: Kotlin incremental compilation then fails with "different roots", because the pub cache is on `C:`.
 
 User-facing strings, error messages and some identifiers (e.g. `_turkceHata`) are in **Turkish**. Keep new UI text in Turkish. Commit messages are also written in Turkish, without diacritics.
 

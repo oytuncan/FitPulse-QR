@@ -36,10 +36,7 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -58,5 +55,15 @@ class DefaultFirebaseOptions {
     messagingSenderId: '743056412787',
     projectId: 'fitpulse-qr-16976',
     storageBucket: 'fitpulse-qr-16976.firebasestorage.app',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyB4cBUOFRUlIQAPkQzEpknu-rpWUltRqaU',
+    appId: '1:743056412787:web:e6b1acb5a9d12d19c31a06',
+    messagingSenderId: '743056412787',
+    projectId: 'fitpulse-qr-16976',
+    authDomain: 'fitpulse-qr-16976.firebaseapp.com',
+    storageBucket: 'fitpulse-qr-16976.firebasestorage.app',
+    measurementId: 'G-08RNF55TJ1',
   );
 }
