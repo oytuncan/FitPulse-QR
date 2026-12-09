@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 FitPulse QR is a Flutter app (Dart SDK ^3.13.7) backed by Firebase. Right now it has email/password auth (login + register) and a placeholder home screen. The only platform folder in the repo is **Android**. `lib/firebase_options.dart` throws `UnsupportedError` on other platforms, including web.
 
+The local checkout path contains non-ASCII characters (`Masaüstü`). AGP refuses such paths by default, so `android/gradle.properties` sets `android.overridePathCheck=true`. Don't map the project to a `subst` drive to work around this: Kotlin incremental compilation then fails with "different roots", because the pub cache is on `C:`.
+
 User-facing strings, error messages and some identifiers (e.g. `_turkceHata`) are in **Turkish**. Keep new UI text in Turkish. Commit messages are also written in Turkish, without diacritics.
 
 ## Commands
