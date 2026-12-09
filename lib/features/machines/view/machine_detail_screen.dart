@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -8,7 +9,9 @@ import '../../auth/viewmodel/auth_viewmodel.dart';
 import '../model/machine.dart';
 import '../repository/pr_repository.dart';
 import '../viewmodel/machine_detail_viewmodel.dart';
+import '../viewmodel/rest_timer_viewmodel.dart';
 import 'machine_guide_section.dart';
+import 'rest_timer_card.dart';
 
 class MachineDetailScreen extends StatelessWidget {
   const MachineDetailScreen({super.key, required this.machine});
@@ -17,15 +20,33 @@ class MachineDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ekrana özel ViewModel; ekran kapanınca o da kapanır.
-    return ChangeNotifierProvider(
-      create: (context) => MachineDetailViewModel(
-        repository: context.read<PrRepository>(),
-        userId: context.read<AuthViewModel>().currentUserId!,
-        machine: machine,
-      )..load(),
+    // Ekrana özel ViewModel'ler; ekran kapanınca onlar da kapanır.
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => MachineDetailViewModel(
+            repository: context.read<PrRepository>(),
+            userId: context.read<AuthViewModel>().currentUserId!,
+            machine: machine,
+          )..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => RestTimerViewModel(
+            onFinished: () => _onRestFinished(context),
+          ),
+        ),
+      ],
       child: const _MachineDetailView(),
     );
+  }
+
+  static void _onRestFinished(BuildContext context) {
+    HapticFeedback.vibrate();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Dinlenme bitti, sıradaki sete geç!')),
+      );
   }
 }
 
@@ -117,6 +138,8 @@ class _MachineDetailViewState extends State<_MachineDetailView> {
                   : const Text('Kaydet'),
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          const RestTimerCard(),
           const SizedBox(height: AppSpacing.lg),
 
           // Geçmiş kayıtlar (yeniden eskiye)
