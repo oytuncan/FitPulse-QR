@@ -31,6 +31,28 @@ service cloud.firestore {
         && request.resource.data.activeCount <= resource.data.capacity
         && (request.resource.data.activeCount == resource.data.activeCount + 1
             || request.resource.data.activeCount == resource.data.activeCount - 1);
+
+      // ---- Salon değerlendirmesi: gyms/{gymId}/ratings/{uid} ----
+      // Üye başına tek belge (kimliği uid), puan değiştirilebilir ama silinemez.
+      // Yalnızca salona en az bir kez turnikeden girmiş üyeler puan verebilir:
+      // kurallar entries'i sorgulayamadığı için users/{uid}.lastVisitDate'e bakılır.
+      match /ratings/{uid} {
+        function hasVisited() {
+          let userPath = /databases/$(database)/documents/users/$(uid);
+          return exists(userPath)
+            && get(userPath).data.get('lastVisitDate', null) != null;
+        }
+
+        allow read: if signedIn();
+        allow create, update: if isSelf(uid)
+          && exists(/databases/$(database)/documents/gyms/$(gymId))
+          && request.resource.data.keys().hasOnly(['stars', 'updatedAt'])
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1
+          && request.resource.data.stars <= 5
+          && request.resource.data.updatedAt == request.time
+          && hasVisited();
+      }
     }
 
     // ---- Turnike girişleri: entries/{id} ----

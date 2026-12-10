@@ -12,6 +12,9 @@ class AppColors {
   static const Color occupancyQuiet = Color(0xFF34D399);
   static const Color occupancyModerate = Color(0xFFFACC15);
   static const Color occupancyBusy = Color(0xFFF87171);
+
+  /// Salon değerlendirmesi yıldızları (kehribar).
+  static const Color ratingStar = Color(0xFFFFC107);
 }
 
 /// Boşluk ve köşe yuvarlaklığı ölçüleri (px).
