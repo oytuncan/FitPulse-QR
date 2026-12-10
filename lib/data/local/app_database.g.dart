@@ -53,6 +53,26 @@ class $PrRecordsTable extends PrRecords
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _setsMeta = const VerificationMeta('sets');
+  @override
+  late final GeneratedColumn<int> sets = GeneratedColumn<int>(
+    'sets',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
+  @override
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+    'reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -71,6 +91,8 @@ class $PrRecordsTable extends PrRecords
     userId,
     machineId,
     weightKg,
+    sets,
+    reps,
     createdAt,
   ];
   @override
@@ -112,6 +134,18 @@ class $PrRecordsTable extends PrRecords
     } else if (isInserting) {
       context.missing(_weightKgMeta);
     }
+    if (data.containsKey('sets')) {
+      context.handle(
+        _setsMeta,
+        sets.isAcceptableOrUnknown(data['sets']!, _setsMeta),
+      );
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+        _repsMeta,
+        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -143,6 +177,14 @@ class $PrRecordsTable extends PrRecords
         DriftSqlType.double,
         data['${effectivePrefix}weight_kg'],
       )!,
+      sets: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sets'],
+      )!,
+      reps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -161,12 +203,16 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
   final String userId;
   final String machineId;
   final double weightKg;
+  final int sets;
+  final int reps;
   final DateTime createdAt;
   const PrRecord({
     required this.id,
     required this.userId,
     required this.machineId,
     required this.weightKg,
+    required this.sets,
+    required this.reps,
     required this.createdAt,
   });
   @override
@@ -176,6 +222,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
     map['user_id'] = Variable<String>(userId);
     map['machine_id'] = Variable<String>(machineId);
     map['weight_kg'] = Variable<double>(weightKg);
+    map['sets'] = Variable<int>(sets);
+    map['reps'] = Variable<int>(reps);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -186,6 +234,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
       userId: Value(userId),
       machineId: Value(machineId),
       weightKg: Value(weightKg),
+      sets: Value(sets),
+      reps: Value(reps),
       createdAt: Value(createdAt),
     );
   }
@@ -200,6 +250,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
       userId: serializer.fromJson<String>(json['userId']),
       machineId: serializer.fromJson<String>(json['machineId']),
       weightKg: serializer.fromJson<double>(json['weightKg']),
+      sets: serializer.fromJson<int>(json['sets']),
+      reps: serializer.fromJson<int>(json['reps']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -211,6 +263,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
       'userId': serializer.toJson<String>(userId),
       'machineId': serializer.toJson<String>(machineId),
       'weightKg': serializer.toJson<double>(weightKg),
+      'sets': serializer.toJson<int>(sets),
+      'reps': serializer.toJson<int>(reps),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -220,12 +274,16 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
     String? userId,
     String? machineId,
     double? weightKg,
+    int? sets,
+    int? reps,
     DateTime? createdAt,
   }) => PrRecord(
     id: id ?? this.id,
     userId: userId ?? this.userId,
     machineId: machineId ?? this.machineId,
     weightKg: weightKg ?? this.weightKg,
+    sets: sets ?? this.sets,
+    reps: reps ?? this.reps,
     createdAt: createdAt ?? this.createdAt,
   );
   PrRecord copyWithCompanion(PrRecordsCompanion data) {
@@ -234,6 +292,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
       userId: data.userId.present ? data.userId.value : this.userId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
+      sets: data.sets.present ? data.sets.value : this.sets,
+      reps: data.reps.present ? data.reps.value : this.reps,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -245,13 +305,16 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
           ..write('userId: $userId, ')
           ..write('machineId: $machineId, ')
           ..write('weightKg: $weightKg, ')
+          ..write('sets: $sets, ')
+          ..write('reps: $reps, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, userId, machineId, weightKg, createdAt);
+  int get hashCode =>
+      Object.hash(id, userId, machineId, weightKg, sets, reps, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -260,6 +323,8 @@ class PrRecord extends DataClass implements Insertable<PrRecord> {
           other.userId == this.userId &&
           other.machineId == this.machineId &&
           other.weightKg == this.weightKg &&
+          other.sets == this.sets &&
+          other.reps == this.reps &&
           other.createdAt == this.createdAt);
 }
 
@@ -268,12 +333,16 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
   final Value<String> userId;
   final Value<String> machineId;
   final Value<double> weightKg;
+  final Value<int> sets;
+  final Value<int> reps;
   final Value<DateTime> createdAt;
   const PrRecordsCompanion({
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.machineId = const Value.absent(),
     this.weightKg = const Value.absent(),
+    this.sets = const Value.absent(),
+    this.reps = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PrRecordsCompanion.insert({
@@ -281,6 +350,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
     required String userId,
     required String machineId,
     required double weightKg,
+    this.sets = const Value.absent(),
+    this.reps = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : userId = Value(userId),
        machineId = Value(machineId),
@@ -290,6 +361,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
     Expression<String>? userId,
     Expression<String>? machineId,
     Expression<double>? weightKg,
+    Expression<int>? sets,
+    Expression<int>? reps,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -297,6 +370,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
       if (userId != null) 'user_id': userId,
       if (machineId != null) 'machine_id': machineId,
       if (weightKg != null) 'weight_kg': weightKg,
+      if (sets != null) 'sets': sets,
+      if (reps != null) 'reps': reps,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -306,6 +381,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
     Value<String>? userId,
     Value<String>? machineId,
     Value<double>? weightKg,
+    Value<int>? sets,
+    Value<int>? reps,
     Value<DateTime>? createdAt,
   }) {
     return PrRecordsCompanion(
@@ -313,6 +390,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
       userId: userId ?? this.userId,
       machineId: machineId ?? this.machineId,
       weightKg: weightKg ?? this.weightKg,
+      sets: sets ?? this.sets,
+      reps: reps ?? this.reps,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -332,6 +411,12 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
     if (weightKg.present) {
       map['weight_kg'] = Variable<double>(weightKg.value);
     }
+    if (sets.present) {
+      map['sets'] = Variable<int>(sets.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -345,6 +430,8 @@ class PrRecordsCompanion extends UpdateCompanion<PrRecord> {
           ..write('userId: $userId, ')
           ..write('machineId: $machineId, ')
           ..write('weightKg: $weightKg, ')
+          ..write('sets: $sets, ')
+          ..write('reps: $reps, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1109,6 +1196,8 @@ typedef $$PrRecordsTableCreateCompanionBuilder = PrRecordsCompanion Function({
   required String userId,
   required String machineId,
   required double weightKg,
+  Value<int> sets,
+  Value<int> reps,
   Value<DateTime> createdAt,
 });
 typedef $$PrRecordsTableUpdateCompanionBuilder = PrRecordsCompanion Function({
@@ -1116,6 +1205,8 @@ typedef $$PrRecordsTableUpdateCompanionBuilder = PrRecordsCompanion Function({
   Value<String> userId,
   Value<String> machineId,
   Value<double> weightKg,
+  Value<int> sets,
+  Value<int> reps,
   Value<DateTime> createdAt,
 });
 
@@ -1145,6 +1236,16 @@ class $$PrRecordsTableFilterComposer
 
   ColumnFilters<double> get weightKg => $composableBuilder(
     column: $table.weightKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sets => $composableBuilder(
+    column: $table.sets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reps => $composableBuilder(
+    column: $table.reps,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1183,6 +1284,16 @@ class $$PrRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sets => $composableBuilder(
+    column: $table.sets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1209,6 +1320,12 @@ class $$PrRecordsTableAnnotationComposer
 
   GeneratedColumn<double> get weightKg =>
       $composableBuilder(column: $table.weightKg, builder: (column) => column);
+
+  GeneratedColumn<int> get sets =>
+      $composableBuilder(column: $table.sets, builder: (column) => column);
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1246,12 +1363,16 @@ class $$PrRecordsTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> machineId = const Value.absent(),
                 Value<double> weightKg = const Value.absent(),
+                Value<int> sets = const Value.absent(),
+                Value<int> reps = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PrRecordsCompanion(
                 id: id,
                 userId: userId,
                 machineId: machineId,
                 weightKg: weightKg,
+                sets: sets,
+                reps: reps,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -1260,12 +1381,16 @@ class $$PrRecordsTableTableManager
                 required String userId,
                 required String machineId,
                 required double weightKg,
+                Value<int> sets = const Value.absent(),
+                Value<int> reps = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PrRecordsCompanion.insert(
                 id: id,
                 userId: userId,
                 machineId: machineId,
                 weightKg: weightKg,
+                sets: sets,
+                reps: reps,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

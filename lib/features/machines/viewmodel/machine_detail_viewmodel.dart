@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../model/machine.dart';
+import '../model/one_rep_max.dart';
 import '../model/pr_entry.dart';
 import '../repository/pr_repository.dart';
 
-/// Makine detay ekranının durumu: rekor, geçmiş ve kilo girişi.
+/// Makine detay ekranının durumu: rekor, geçmiş ve kayıt girişi.
 class MachineDetailViewModel extends ChangeNotifier {
   MachineDetailViewModel({
     required PrRepository repository,
@@ -16,13 +17,25 @@ class MachineDetailViewModel extends ChangeNotifier {
   final String userId;
   final Machine machine;
 
+  /// Set ve tekrar için kabul edilen aralıklar. 30 tekrarın üstünde
+  /// 1RM tahmini anlamını yitirir.
+  static const maxSets = 10;
+  static const maxReps = 30;
+
   List<PrEntry> history = [];
-  double? bestWeight;
+
+  /// Tahmini 1RM'i en yüksek kayıt; kayıt yoksa null.
+  PrEntry? best;
   bool isLoading = true;
   bool isSaving = false;
 
-  /// Kilo alanının altında gösterilen hata.
-  String? inputError;
+  /// Alanların altında gösterilen hatalar (null = hata yok).
+  String? weightError;
+  String? setsError;
+  String? repsError;
+
+  bool get hasInputError =>
+      weightError != null || setsError != null || repsError != null;
 
   Future<void> load() async {
     await _refresh();
@@ -30,18 +43,27 @@ class MachineDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Girdiyi doğrular ve kaydeder. Kullanıcıya gösterilecek mesajı döndürür;
-  /// girdi geçersizse null döner (hata [inputError] içindedir).
-  Future<String?> save(String input) async {
-    final result = parseWeight(input);
-    inputError = result.error;
-    if (result.value == null) {
+  /// Girdileri doğrular ve kaydeder. Kullanıcıya gösterilecek mesajı
+  /// döndürür; girdi geçersizse null döner (hatalar alanlarda gösterilir).
+  Future<String?> save({
+    required String weight,
+    required String sets,
+    required String reps,
+  }) async {
+    final weightResult = parseWeight(weight);
+    final setsResult = parseSets(sets);
+    final repsResult = parseReps(reps);
+    weightError = weightResult.error;
+    setsError = setsResult.error;
+    repsError = repsResult.error;
+    if (hasInputError) {
       notifyListeners();
       return null;
     }
 
-    final weight = result.value!;
-    final previousBest = bestWeight;
+    final weightKg = weightResult.value!;
+    final repCount = repsResult.value!;
+    final previousBest = best?.oneRepMax;
 
     isSaving = true;
     notifyListeners();
@@ -49,7 +71,9 @@ class MachineDetailViewModel extends ChangeNotifier {
       await _repo.addRecord(
         userId: userId,
         machineId: machine.id,
-        weightKg: weight,
+        weightKg: weightKg,
+        sets: setsResult.value!,
+        reps: repCount,
       );
       await _refresh();
     } catch (_) {
@@ -60,7 +84,8 @@ class MachineDetailViewModel extends ChangeNotifier {
     }
 
     // Sadece mevcut rekorun üstündeyse "Yeni rekor!"
-    final isNewRecord = previousBest != null && weight > previousBest;
+    final oneRepMax = estimateOneRepMax(weightKg, repCount);
+    final isNewRecord = previousBest != null && oneRepMax > previousBest;
     return isNewRecord ? 'Yeni rekor!' : 'Kaydedildi.';
   }
 
@@ -80,9 +105,10 @@ class MachineDetailViewModel extends ChangeNotifier {
 
   Future<void> _refresh() async {
     history = await _repo.getHistory(userId: userId, machineId: machine.id);
-    bestWeight =
-        await _repo.getBestWeight(userId: userId, machineId: machine.id);
+    best = PrEntry.best(history);
   }
+
+  // ---- Doğrulama (UI'dan bağımsız, statik) ----
 
   // Virgül veya nokta ile ondalık: 80, 82,5, 82.5. Eksi işareti de kabul
   // edilir ki negatif değere özel hata gösterebilelim.
@@ -101,6 +127,27 @@ class MachineDetailViewModel extends ChangeNotifier {
     final value = double.parse(text.replaceAll(',', '.'));
     if (value <= 0) {
       return (value: null, error: 'Kilo sıfırdan büyük olmalı.');
+    }
+    return (value: value, error: null);
+  }
+
+  static ({int? value, String? error}) parseSets(String input) =>
+      _parseCount(input, label: 'Set', max: maxSets);
+
+  static ({int? value, String? error}) parseReps(String input) =>
+      _parseCount(input, label: 'Tekrar', max: maxReps);
+
+  static ({int? value, String? error}) _parseCount(
+    String input, {
+    required String label,
+    required int max,
+  }) {
+    final text = input.trim();
+    if (text.isEmpty) return (value: null, error: '$label gir.');
+    final value = int.tryParse(text);
+    if (value == null) return (value: null, error: 'Tam sayı gir.');
+    if (value < 1 || value > max) {
+      return (value: null, error: '1 ile $max arası.');
     }
     return (value: value, error: null);
   }

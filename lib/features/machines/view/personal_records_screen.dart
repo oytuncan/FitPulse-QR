@@ -94,17 +94,30 @@ class _PersonalRecordsView extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, i) {
         if (i == 0) {
-          return Text(
-            '${vm.records.length} makinede rekorun var',
-            style: theme.textTheme.titleMedium,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${vm.records.length} makinede rekorun var',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Rekorlar tahmini 1 tekrar maksimumuna (1RM) göre sıralanır.',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
           );
         }
         final pr = vm.records[i - 1];
+        final best = pr.best;
         return StatCard(
           icon: Icons.emoji_events,
           title: pr.machine.name,
-          value: formatKg(pr.weightKg),
-          subtitle: formatDateTime(pr.achievedAt),
+          value: formatKg(best.oneRepMax),
+          subtitle: '${formatKg(best.weightKg)} × ${best.reps} tekrar · '
+              '${formatDateTime(best.createdAt)}',
           onTap: () => _openMachine(context, pr.machine),
         );
       },

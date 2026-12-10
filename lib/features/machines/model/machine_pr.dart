@@ -1,14 +1,10 @@
 import 'machine.dart';
+import 'pr_entry.dart';
 
-/// Bir makinedeki kişisel rekor: en yüksek kilo ve ilk kaldırıldığı tarih.
+/// Bir makinedeki kişisel rekor: tahmini 1RM'i en yüksek kayıt.
 class MachinePr {
-  const MachinePr({
-    required this.machine,
-    required this.weightKg,
-    required this.achievedAt,
-  });
+  const MachinePr({required this.machine, required this.best});
 
   final Machine machine;
-  final double weightKg;
-  final DateTime achievedAt;
+  final PrEntry best;
 }

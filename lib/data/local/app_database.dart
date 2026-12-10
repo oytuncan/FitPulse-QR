@@ -15,6 +15,12 @@ class PrRecords extends Table {
   TextColumn get userId => text()();
   TextColumn get machineId => text()();
   RealColumn get weightKg => real()();
+
+  // v3'te eklendi. Eski kayıtlar 1 × 1 sayılır; böylece tahmini 1RM'leri
+  // kilonun kendisi olur ve eski rekorlar korunur.
+  IntColumn get sets => integer().withDefault(const Constant(1))();
+  IntColumn get reps => integer().withDefault(const Constant(1))();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -44,10 +50,14 @@ class NutritionProfiles extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  /// Testler için: dosya yerine verilen bağlantıyı (örn. bellek içi) kullanır.
+  AppDatabase.forTesting(super.executor);
+
   // 1: PrRecords
   // 2: NutritionProfiles eklendi
+  // 3: PrRecords'a sets ve reps eklendi
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +67,11 @@ class AppDatabase extends _$AppDatabase {
           // mevcut PR kayıtlarına dokunulmaz.
           if (from < 2) {
             await m.createTable(nutritionProfiles);
+          }
+          // Mevcut satırlar sütun varsayılanıyla (1) dolar.
+          if (from < 3) {
+            await m.addColumn(prRecords, prRecords.sets);
+            await m.addColumn(prRecords, prRecords.reps);
           }
         },
       );
