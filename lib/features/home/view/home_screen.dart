@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../gate_entry/view/gym_occupancy_card.dart';
+import '../../gym_rating/view/gym_rating_card.dart';
 import '../../machines/view/personal_records_screen.dart';
 import '../../nutrition/viewmodel/nutrition_viewmodel.dart';
 import '../../rewards/viewmodel/user_stats_viewmodel.dart';
@@ -27,6 +28,9 @@ class HomeScreen extends StatelessWidget {
         children: [
           // Firestore'dan canlı doluluk.
           const GymOccupancyCard(),
+          const SizedBox(height: AppSpacing.md),
+          // gyms/main/ratings alt koleksiyonundan canlı ortalama + kendi puanım.
+          const GymRatingCard(),
           const SizedBox(height: AppSpacing.md),
           // users/{uid} belgesinden canlı; belge yoksa 0 puan.
           StatCard(

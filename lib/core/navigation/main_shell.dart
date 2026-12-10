@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../features/auth/viewmodel/auth_viewmodel.dart';
 import '../../features/gate_entry/repository/gate_repository.dart';
 import '../../features/gate_entry/viewmodel/gym_occupancy_viewmodel.dart';
+import '../../features/gym_rating/repository/gym_rating_repository.dart';
+import '../../features/gym_rating/viewmodel/gym_rating_viewmodel.dart';
 import '../../features/home/view/home_screen.dart';
 import '../../features/nutrition/repository/nutrition_repository.dart';
 import '../../features/nutrition/viewmodel/nutrition_viewmodel.dart';
@@ -59,6 +61,12 @@ class _MainShellState extends State<MainShell> {
         ChangeNotifierProvider(
           create: (context) => UserStatsViewModel(
             repository: context.read<RewardsRepository>(),
+            userId: context.read<AuthViewModel>().currentUserId!,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => GymRatingViewModel(
+            repository: context.read<GymRatingRepository>(),
             userId: context.read<AuthViewModel>().currentUserId!,
           ),
         ),
