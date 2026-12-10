@@ -28,15 +28,7 @@ class HomeScreen extends StatelessWidget {
           // Firestore'dan canlı doluluk.
           const GymOccupancyCard(),
           const SizedBox(height: AppSpacing.md),
-          // users/{uid} belgesinden canlı; belge yoksa 0 puan, 0 gün.
-          StatCard(
-            icon: Icons.flag,
-            title: 'Haftalık Hedef',
-            value: '${stats.daysThisWeek}/${stats.weeklyGoalDays} gün',
-            subtitle: stats.errorMessage,
-            isLoading: stats.isLoading,
-          ),
-          const SizedBox(height: AppSpacing.md),
+          // users/{uid} belgesinden canlı; belge yoksa 0 puan.
           StatCard(
             icon: Icons.stars,
             title: 'Puanım',
