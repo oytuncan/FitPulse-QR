@@ -20,7 +20,10 @@ flutter test                             # run all tests
 flutter test test/machine_catalog_test.dart  # run a single test file
 flutter test --plain-name "<name>"       # run a single test by name
 flutter build apk                        # Android release build
+dart run build_runner build --delete-conflicting-outputs --force-jit  # regenerate drift code after a table change
 ```
+
+`--force-jit` is needed on this checkout. The AOT build script can't be written under the non-ASCII path, so without the flag build_runner fails with "Unable to write file … build.dart.aot". When you change a drift table, bump `schemaVersion` in `app_database.dart` and add an `onUpgrade` step. Then add a migration test that opens a database at the old `user_version` (see `test/pr_repository_test.dart`).
 
 Tests in `test/` are pure Dart (models, rules, scan logic) and need no Firebase. A widget test would need Firebase mocked, because `FitPulseApp` and the repositories reach `FirebaseAuth.instance` / `FirebaseFirestore.instance` directly.
 

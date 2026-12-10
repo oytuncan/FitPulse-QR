@@ -15,12 +15,16 @@ class PrRepository {
     required String userId,
     required String machineId,
     required double weightKg,
+    required int sets,
+    required int reps,
   }) {
     return _db.into(_db.prRecords).insert(
           PrRecordsCompanion.insert(
             userId: userId,
             machineId: machineId,
             weightKg: weightKg,
+            sets: Value(sets),
+            reps: Value(reps),
           ),
         );
   }
@@ -38,49 +42,36 @@ class PrRepository {
           ]))
         .get();
 
-    return rows
-        .map((r) => PrEntry(weightKg: r.weightKg, createdAt: r.createdAt))
-        .toList();
-  }
-
-  /// Bir makinedeki en yüksek kilo; kayıt yoksa null.
-  Future<double?> getBestWeight({
-    required String userId,
-    required String machineId,
-  }) {
-    final maxWeight = _db.prRecords.weightKg.max();
-    final query = _db.selectOnly(_db.prRecords)
-      ..addColumns([maxWeight])
-      ..where(_db.prRecords.userId.equals(userId) &
-          _db.prRecords.machineId.equals(machineId));
-
-    return query.map((row) => row.read(maxWeight)).getSingle();
+    return rows.map(_toEntry).toList();
   }
 
   /// Kullanıcının her makinedeki rekoru (makine başına tek satır),
-  /// en yüksek kiloya göre azalan sırada.
+  /// tahmini 1RM'e göre azalan sırada.
   Future<List<MachinePr>> getPersonalRecords({required String userId}) async {
-    // Aynı kilo birden çok kez kaldırıldıysa ilk tarih rekor tarihidir.
+    // 1RM SQL'de değil Dart'ta hesaplanır; kullanıcı başına kayıt sayısı az.
     final rows = await (_db.select(_db.prRecords)
-          ..where((r) => r.userId.equals(userId))
-          ..orderBy([
-            (r) => OrderingTerm.desc(r.weightKg),
-            (r) => OrderingTerm.asc(r.createdAt),
-          ]))
+          ..where((r) => r.userId.equals(userId)))
         .get();
 
-    // Sıralı listede her makinenin ilk satırı o makinenin rekorudur.
-    final records = <String, MachinePr>{};
+    final byMachine = <String, List<PrEntry>>{};
     for (final r in rows) {
-      records.putIfAbsent(
-        r.machineId,
-        () => MachinePr(
-          machine: Machine.fromId(r.machineId),
-          weightKg: r.weightKg,
-          achievedAt: r.createdAt,
-        ),
-      );
+      byMachine.putIfAbsent(r.machineId, () => []).add(_toEntry(r));
     }
-    return records.values.toList();
+
+    final records = [
+      for (final MapEntry(key: machineId, value: entries) in byMachine.entries)
+        MachinePr(
+          machine: Machine.fromId(machineId),
+          best: PrEntry.best(entries)!,
+        ),
+    ]..sort((a, b) => b.best.oneRepMax.compareTo(a.best.oneRepMax));
+    return records;
   }
+
+  static PrEntry _toEntry(PrRecord r) => PrEntry(
+        weightKg: r.weightKg,
+        sets: r.sets,
+        reps: r.reps,
+        createdAt: r.createdAt,
+      );
 }

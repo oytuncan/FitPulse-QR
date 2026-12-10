@@ -59,19 +59,29 @@ class _MachineDetailView extends StatefulWidget {
 
 class _MachineDetailViewState extends State<_MachineDetailView> {
   final _weightCtrl = TextEditingController();
+  final _setsCtrl = TextEditingController();
+  final _repsCtrl = TextEditingController();
 
   @override
   void dispose() {
     _weightCtrl.dispose();
+    _setsCtrl.dispose();
+    _repsCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final vm = context.read<MachineDetailViewModel>();
-    final message = await vm.save(_weightCtrl.text);
+    final message = await vm.save(
+      weight: _weightCtrl.text,
+      sets: _setsCtrl.text,
+      reps: _repsCtrl.text,
+    );
     if (!mounted || message == null) return;
 
-    if (vm.inputError == null) _weightCtrl.clear();
+    // Set ve tekrar bir sonraki kayıtta da büyük ihtimalle aynı; sadece
+    // kilo temizlenir.
+    if (!vm.hasInputError) _weightCtrl.clear();
     FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -102,27 +112,70 @@ class _MachineDetailViewState extends State<_MachineDetailView> {
             const SizedBox(height: AppSpacing.md),
           StatCard(
             icon: Icons.emoji_events,
-            title: 'Kişisel Rekorum',
+            title: 'Kişisel Rekorum (tahmini 1RM)',
             value: vm.isLoading
                 ? '...'
-                : vm.bestWeight == null
+                : vm.best == null
                     ? 'Henüz kayıt yok'
-                    : formatKg(vm.bestWeight!),
+                    : formatKg(vm.best!.oneRepMax),
+            subtitle: vm.best == null
+                ? null
+                : '${formatKg(vm.best!.weightKg)} × ${vm.best!.reps} tekrar',
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Kilo girişi
-          TextField(
-            controller: _weightCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              labelText: 'Kilo (kg)',
-              hintText: 'örn. 82,5',
-              errorText: vm.inputError,
-              border: const OutlineInputBorder(),
-            ),
+          // Kayıt girişi: kilo, set, tekrar
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _weightCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: 'Kilo (kg)',
+                    hintText: 'örn. 82,5',
+                    errorText: vm.weightError,
+                    errorMaxLines: 2,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextField(
+                  controller: _setsCtrl,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: 'Set',
+                    hintText: '3',
+                    errorText: vm.setsError,
+                    errorMaxLines: 2,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextField(
+                  controller: _repsCtrl,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(),
+                  decoration: InputDecoration(
+                    labelText: 'Tekrar',
+                    hintText: '10',
+                    errorText: vm.repsError,
+                    errorMaxLines: 2,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -157,8 +210,14 @@ class _MachineDetailViewState extends State<_MachineDetailView> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.fitness_center),
-                title: Text(formatKg(entry.weightKg)),
-                subtitle: Text(formatDateTime(entry.createdAt)),
+                title: Text(
+                  '${formatKg(entry.weightKg)} · '
+                  '${entry.sets} set × ${entry.reps} tekrar',
+                ),
+                subtitle: Text(
+                  '${formatDateTime(entry.createdAt)} · '
+                  '1RM ≈ ${formatKg(entry.oneRepMax)}',
+                ),
               ),
         ],
       ),
