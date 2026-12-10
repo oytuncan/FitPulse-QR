@@ -69,12 +69,25 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(nutritionProfiles);
           }
           // Mevcut satırlar sütun varsayılanıyla (1) dolar.
+          // Sürüm 3'ten sonra sürüm 2'li bir derleme kurulduysa sütunlar
+          // zaten vardır (sürüm numarası geri düşer); onları tekrar ekleme.
           if (from < 3) {
-            await m.addColumn(prRecords, prRecords.sets);
-            await m.addColumn(prRecords, prRecords.reps);
+            final existing = await _columnNames('pr_records');
+            if (!existing.contains('sets')) {
+              await m.addColumn(prRecords, prRecords.sets);
+            }
+            if (!existing.contains('reps')) {
+              await m.addColumn(prRecords, prRecords.reps);
+            }
           }
         },
       );
+
+  /// Tablodaki sütun adları (SQLite PRAGMA table_info).
+  Future<Set<String>> _columnNames(String table) async {
+    final rows = await customSelect('PRAGMA table_info($table)').get();
+    return {for (final row in rows) row.read<String>('name')};
+  }
 }
 
 /// Veritabanı uygulamanın belgeler klasöründe bir dosyada tutulur;
