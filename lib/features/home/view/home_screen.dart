@@ -8,6 +8,7 @@ import '../../gym_rating/view/gym_rating_card.dart';
 import '../../machines/view/personal_records_screen.dart';
 import '../../nutrition/viewmodel/nutrition_viewmodel.dart';
 import '../../rewards/viewmodel/user_stats_viewmodel.dart';
+import '../../workout_programs/view/workout_programs_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenNutrition});
@@ -51,6 +52,13 @@ class HomeScreen extends StatelessWidget {
                     ? 'Beslenme hedefini belirle'
                     : '$calories kcal',
             onTap: onOpenNutrition,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          StatCard(
+            icon: Icons.fitness_center,
+            title: 'Antrenman programları',
+            value: 'Başlangıç · Orta · Zor',
+            onTap: () => WorkoutProgramsScreen.open(context),
           ),
           const SizedBox(height: AppSpacing.md),
           StatCard(

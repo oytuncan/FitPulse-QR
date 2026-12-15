@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../auth/viewmodel/auth_viewmodel.dart';
 import '../../machines/view/personal_records_screen.dart';
 import '../../rewards/view/weekly_goal_tile.dart';
+import '../../workout_programs/view/workout_programs_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -32,6 +33,13 @@ class ProfileScreen extends StatelessWidget {
               title: const Text('Rekorlarım'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => PersonalRecordsScreen.open(context),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.fitness_center),
+              title: const Text('Antrenman Programları'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => WorkoutProgramsScreen.open(context),
             ),
             const WeeklyGoalTile(),
             const Spacer(),

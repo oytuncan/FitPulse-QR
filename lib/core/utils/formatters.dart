@@ -20,3 +20,7 @@ String formatDateTime(DateTime dt) {
   return '${two(dt.day)}.${two(dt.month)}.${dt.year} '
       '${two(dt.hour)}:${two(dt.minute)}';
 }
+
+/// Dinlenme süresi: 90 -> "90 sn", 120 -> "2 dk", 150 -> "2,5 dk"
+String formatRest(int seconds) =>
+    seconds < 120 ? '$seconds sn' : '${formatDecimal(seconds / 60)} dk';
