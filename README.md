@@ -1,4 +1,5 @@
-# FitPulse QR
+# FitPulse QR<img width="1024" height="1024" alt="WhatsApp Image 2026-12-07 at 17 38 56" src="https://github.com/user-attachments/assets/c895aa65-c19d-49d6-a701-fd9dd8209883" />
+
 
 Spor salonu üyeleri için QR kodla çalışan mobil uygulama. Üyeler salon girişinde ve makinelerde QR kod okutarak giriş yapar, makine kullanım rehberini görür, kişisel rekorlarını kaydeder, kalori ihtiyacını hesaplar ve kazandığı puanlarla ödül alır.
 
