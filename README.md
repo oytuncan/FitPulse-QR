@@ -2,6 +2,14 @@
 
 Spor salonu üyeleri için QR kodla çalışan mobil uygulama. Üyeler salon girişinde ve makinelerde QR kod okutarak giriş yapar, makine kullanım rehberini görür, kişisel rekorlarını kaydeder, kalori ihtiyacını hesaplar ve kazandığı puanlarla ödül alır.
 
+Proje geliştirilirken yazdığımız Medium blog yazılarını inceleyin : 
+
+https://medium.com/@kamilinisvalorant/fitpulse-qr-geli%C5%9Ftirme-g%C3%BCnl%C3%BC%C4%9F%C3%BC-1-i%CC%87skeleti-kurduk-kameray%C4%B1-a%C3%A7t%C4%B1k-8b9ed16c57b0?source=user_profile_page---------2-------------30c80db296ab-------------------------
+
+https://medium.com/@kamilinisvalorant/fitpulse-qr-geli%C5%9Ftirme-g%C3%BCnl%C3%BC%C4%9F%C3%BC-2-makine-rehberi-ki%C5%9Fisel-rekorlar-ve-canl%C4%B1-salon-dolulu%C4%9Fu-f593f9ce9928?source=user_profile_page---------1-------------30c80db296ab-------------------------
+
+https://medium.com/@kamilinisvalorant/fitpulse-qr-geli%C5%9Ftirme-g%C3%BCnl%C3%BC%C4%9F%C3%BC-3-beslenme-asistan%C4%B1-puan-ma%C4%9Fazas%C4%B1-ve-rekorlar%C4%B1m-66b6849169c6?source=user_profile_page---------0-------------30c80db296ab-------------------------
+
 Mobil Programlama dersi dönem projesidir. Platform: **Android**.
 
 
